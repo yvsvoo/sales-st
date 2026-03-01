@@ -1,0 +1,92 @@
+:root {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --text-color: #f1f5f9;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --primary: #6366f1;
+    --secondary: #a855f7;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --input-bg: rgba(0,0,0,0.3);
+    --glass: blur(10px);
+}
+
+body { 
+    font-family: 'Cairo', sans-serif; 
+    background: var(--bg-gradient); 
+    color: var(--text-color); 
+    margin: 0; 
+    padding: 10px; 
+    min-height: 100vh; 
+    background-attachment: fixed;
+    direction: rtl;
+}
+
+.container { max-width: 1200px; margin: auto; display: flex; flex-direction: column; gap: 15px; width: 100%; }
+
+.card { 
+    background: var(--card-bg); 
+    backdrop-filter: var(--glass); 
+    -webkit-backdrop-filter: var(--glass); 
+    border: 1px solid var(--border-color); 
+    border-radius: 16px; 
+    padding: 15px; 
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); 
+}
+
+.header-section { display: flex; justify-content: space-between; align-items: center; }
+
+.nav-btns-group { display: flex; gap: 10px; }
+
+.nav-btn { 
+    background: rgba(255,255,255,0.05); 
+    border: 1px solid var(--border-color); 
+    color: white; 
+    text-decoration: none; 
+    padding: 8px 16px; 
+    border-radius: 8px; 
+    transition: 0.3s; 
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nav-btn:hover { background: var(--primary); border-color: var(--primary); }
+
+h1, h3 { color: white; margin-top: 0; }
+
+.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+
+input, select, textarea { 
+    background: var(--input-bg); 
+    border: 1px solid var(--border-color); 
+    padding: 10px; 
+    border-radius: 8px; 
+    color: white; 
+    outline: none; 
+    transition: 0.3s; 
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+}
+
+button { 
+    padding: 10px; 
+    border-radius: 8px; 
+    border: none; 
+    cursor: pointer; 
+    font-weight: bold; 
+    transition: all 0.3s ease; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 8px; 
+    font-family: 'Cairo', sans-serif;
+}
+
+.btn-add { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; width: 100%; }
+
+table { width: 100%; border-collapse: collapse; color: white; font-size: 13px; }
+th { background: rgba(0,0,0,0.2); padding: 10px; text-align: center; color: #a5b4fc; }
+td { padding: 8px; border-bottom: 1px solid var(--border-color); text-align: center; }

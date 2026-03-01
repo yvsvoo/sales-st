@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نقطة البيع</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-color: #f1f5f9;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary: #6366f1;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --input-bg: rgba(0,0,0,0.3);
+            --glass: blur(10px);
+        }
+
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background: var(--bg-gradient); 
+            color: var(--text-color); 
+            margin: 0; 
+            padding: 10px; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            overflow: hidden;
+            background-attachment: fixed;
+        }
+
+        .main-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px;
+            height: calc(100vh - 20px); 
+        }
+        
+        .card { 
+            background: var(--card-bg); 
+            padding: 15px; 
+            border-radius: 16px; 
+            border: 1px solid var(--border-color); 
+            box-sizing: border-box; 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: var(--glass);
+            -webkit-backdrop-filter: var(--glass);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #storage-card { flex: 1.2; } 
+        #invoice-card { flex: 1.8; } 
+        
+        h3 { margin-top: 0; display: flex; align-items: center; gap: 8px; color: white; margin-bottom: 10px; font-size: 1.2rem; }
+
+        .search-container { position: relative; margin-bottom: 10px; }
+        .search-box { 
+            width: 100%; 
+            padding: 12px 40px 12px 15px; 
+            border-radius: 25px; 
+            border: 1px solid var(--border-color); 
+            background: var(--input-bg); 
+            color: white; 
+            outline: none; 
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3); }
+        .search-container i { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        
+        .header-icons { display: flex; gap: 10px; }
+        .icon-btn { 
+            background: rgba(255,255,255,0.05); 
+            border: 1px solid var(--border-color); 
+            color: #cbd5e1; 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .icon-btn:hover { background: var(--primary); color: white; transform: scale(1.05); }
+
+        .categories { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 10px; padding: 5px; }
+        .cat-btn { 
+            background: var(--input-bg); 
+            color: #cbd5e1; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            font-size: 12px; 
+            border: 1px solid var(--border-color); 
+            transition: 0.3s;
+        }
+        .cat-btn:hover { background: rgba(255,255,255,0.1); }
+        .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 4px rgba(99, 102, 241, 0.4); }
+        
+        .products-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); 
+            gap: 12px; 
+            overflow-y: auto; 
+            padding: 5px; 
+            flex-grow: 1;
+            align-content: start;
+        }
+        
+        .prod-card { 
+            background: var(--input-bg); 
+            border-radius: 12px; 
+            padding: 10px;
+            text-align: center; 
+            cursor: pointer; 
+            border: 1px solid var(--border-color);
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .prod-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .prod-card h4 { margin: 0; font-size: 12px; color: white; margin-bottom: 4px; }
+        .prod-card p { color: var(--success); font-weight: bold; margin: 0; font-size: 14px; }
+        .prod-card small { font-size: 10px; color: #a5b4fc; }
+        
+        /* --- الفاتورة --- */
+        .invoice-details { font-size: 13px; color: #cbd5e1; margin-bottom: 10px; background: var(--input-bg); padding: 10px; border-radius: 10px; border: 1px solid var(--border-color);}
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; gap: 10px; }
+        
+        .client-input-container { flex: 1; }
+        .client-input { 
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border-color); 
+            color: white; 
+            padding: 8px; 
+            border-radius: 6px; 
+            width: 100%; 
+            box-sizing: border-box;
+            margin-top: 4px;
+            transition: 0.3s;
+        }
+        .client-input:focus { border-color: var(--primary); outline: none; }
+        
+        .cart-wrapper { flex-grow: 1; overflow-y: auto; background: var(--input-bg); border-radius: 10px; padding: 5px; border: 1px solid var(--border-color);}
+        .cart-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .cart-table th { text-align: center; padding: 10px; color: #a5b4fc; background: rgba(0,0,0,0.2); }
+        .cart-table td { padding: 8px 5px; border-bottom: 1px solid var(--border-color); text-align: center; }
+        
+        .cart-input { 
+            background: #000; 
+            border: 1px solid var(--border-color); 
+            color: white; 
+            padding: 4px; 
+            border-radius: 4px; 
+            width: 50px; 
+            text-align: center; 
+            font-family: inherit;
+        }
+        
+        .cart-input::-webkit-outer-spin-button,
+        .cart-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .cart-input[type=number] { -moz-appearance: textfield; }
+        
+        .qty-control { display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .qty-btn { 
+            background: rgba(255,255,255,0.05); 
+            border: 1px solid var(--border-color); 
+            color: white; 
+            width: 28px; 
+            height: 28px; 
+            border-radius: 6px; 
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .qty-btn:hover { background: var(--primary); }
+        
+        .total-box { 
+            font-size: 22px; 
+            font-weight: bold; 
+            color: var(--success); 
+            text-align: center; 
+            margin-top: 10px; 
+            padding: 10px; 
+            background: rgba(0,0,0,0.4); 
+            border-radius: 10px; 
+            border: 1px solid var(--success);
+        }
+        
+        .btn-action { 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: none; 
+            font-size: 14px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-top: 8px; 
+            transition: all 0.3s ease;
+        }
+        
+        /* زر إتمام البيع */
+        .btn-checkout { 
+            background: linear-gradient(45deg, var(--success), #15803d); 
+            color: white; 
+            font-size: 16px;
+        }
+        .btn-checkout:hover { transform: scale(1.02); filter: brightness(1.1); }
+        
+        /* زر إنشاء الفاتورة (مخفي افتراضياً) */
+        .btn-invoice {
+            background: linear-gradient(45deg, var(--primary), #4f46e5);
+            color: white;
+            font-size: 16px;
+            display: none;
+        }
+
+        /* زر الإلغاء */
+        .btn-cancel {
+            background: linear-gradient(45deg, var(--danger), #b91c1c);
+            color: white;
+            font-size: 16px;
+            display: none;
+        }
+
+        .btn-danger { 
+            background: transparent; color: var(--danger); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--danger); cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <section class="card" id="storage-card">
+            <div class="header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <h3><i class="fas fa-box-open"></i> المخزن</h3>
+                <div class="header-icons">
+                    <a href="index.html" class="icon-btn"><i class="fas fa-tools"></i></a>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" class="search-box" placeholder="بحث عن منتج أو تصنيف..." onkeyup="searchProducts()">
+            </div>
+            
+            <div class="categories" id="catNav"></div>
+            <div class="products-grid" id="prodGrid"></div>
+        </section>
+        
+        <section class="card" id="invoice-card">
+            <h3><i class="fas fa-file-invoice-dollar"></i> الفاتورة</h3>
+            <div class="invoice-details">
+                <div class="info-row">
+                    <span>رقم الفاتورة: <strong id="invoiceId"></strong></span>
+                    <span>التاريخ: <strong id="invoiceDate"></strong></span>
+                </div>
+                
+                <div class="info-row">
+                    <div class="client-input-container">
+                        <label>اسم العميل:</label>
+                        <input type="text" id="clientName" class="client-input" placeholder="عميل نقدي">
+                    </div>
+                    <div class="client-input-container">
+                        <label>رقم التليفون:</label>
+                        <input type="tel" id="clientPhone" class="client-input" placeholder="01xxxxxxxxx" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cart-wrapper">
+                <table class="cart-table">
+                    <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>حذف</th></tr></thead>
+                    <tbody id="cartList"></tbody>
+                </table>
+            </div>
+            
+            <div class="total-box">الإجمالي: <span id="totalPrice">0</span> ج.م</div>
+            
+            <button id="btnProcess" class="btn-action btn-checkout" onclick="processSale()">
+                <i class="fas fa-cash-register"></i> إتمام البيع
+            </button>
+            
+            <div id="postSaleActions" style="display: none;">
+                <button class="btn-action btn-invoice" onclick="openInvoiceWindow()" style="display: block;">
+                    <i class="fas fa-print"></i> إنشاء فاتورة (طباعة)
+                </button>
+                <button class="btn-action btn-cancel" onclick="cancelSale()" style="display: block;">
+                    <i class="fas fa-times-circle"></i> إلغاء الفاتورة
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // تحميل البيانات من LocalStorage
+        let products = JSON.parse(localStorage.getItem('task_products')) || [];
+        let categories = JSON.parse(localStorage.getItem('task_categories')) || [];
+        let cart = [];
+        let currentInvoiceId = Math.floor(Math.random() * 100000);
+        
+        // بيانات لتوثيق الفاتورة الحالية للطباعة
+        let lastSaleData = null;
+
+        function initializeInvoice() { 
+            document.getElementById('invoiceId').innerText = currentInvoiceId; 
+            const now = new Date(); 
+            document.getElementById('invoiceDate').innerText = now.toLocaleDateString('ar-EG'); 
+            
+            // إخفاء أزرار الإجراءات وإظهار زر إتمام البيع
+            document.getElementById('postSaleActions').style.display = 'none';
+            document.getElementById('btnProcess').style.display = 'block';
+        }
+        
+        function renderCategories() { 
+            const catNav = document.getElementById('catNav'); 
+            catNav.innerHTML = `<div class="cat-btn active" onclick="filterProducts('الكل', this)">الكل</div>`; 
+            categories.forEach(c => { catNav.innerHTML += `<div class="cat-btn" onclick="filterProducts('${c.name}', this)">${c.name}</div>`; }); 
+        }
+        
+        function filterProducts(catName, btn) { 
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); 
+            btn.classList.add('active'); 
+            document.getElementById('searchInput').value = ''; 
+            renderProducts(catName); 
+        }
+        
+        function renderProducts(filter = 'الكل', searchTerm = '') { 
+            const grid = document.getElementById('prodGrid'); 
+            const catNav = document.getElementById('catNav');
+            grid.innerHTML = ''; 
+            
+            if(searchTerm.length > 0) { catNav.style.display = 'none'; } else { catNav.style.display = 'flex'; }
+            
+            let filtered = filter === 'الكل' ? products : products.filter(p => p.cat === filter); 
+            
+            if(searchTerm) { 
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                    p.cat.toLowerCase().includes(searchTerm.toLowerCase())
+                ); 
+            } 
+            
+            filtered.forEach(p => { 
+                grid.innerHTML += `<div class="prod-card" onclick="addToCart(${p.id})"><h4>${p.name}</h4><p>${p.sale} ج.م</p><small>المخزون: ${p.stock}</small></div>`; 
+            }); 
+        }
+        
+        function searchProducts() { 
+            const term = document.getElementById('searchInput').value; 
+            const activeCat = document.querySelector('.cat-btn.active') ? document.querySelector('.cat-btn.active').innerText : 'الكل'; 
+            renderProducts(activeCat, term); 
+        }
+        
+        function addToCart(prodId) { 
+            const prod = products.find(p => p.id === prodId); 
+            if(prod.stock <= 0) return alert("المنتج نفذ!"); 
+            const cartItem = cart.find(item => item.id === prodId); 
+            if(cartItem) { 
+                if(cartItem.qty + 1 > prod.stock) return alert("لا يوجد مخزون كافي!"); 
+                cartItem.qty++; 
+            } else { cart.push({...prod, qty: 1}); }
+            renderCart(); 
+        }
+        
+        function updateCartItem(prodId, change = 0, manualQty = null) { 
+            const cartItem = cart.find(item => item.id === prodId); 
+            const prod = products.find(p => p.id === prodId); 
+            cartItem.sale = parseFloat(document.getElementById(`price-${prodId}`).value) || 0;
+            let newQty;
+            if(manualQty !== null) { newQty = parseInt(manualQty); } else { newQty = cartItem.qty + change; }
+            if (newQty < 1 || isNaN(newQty)) newQty = 1; 
+            if (newQty > prod.stock) { alert("لا يوجد مخزون كافي!"); newQty = prod.stock; }
+            cartItem.qty = newQty; 
+            renderCart(); 
+        }
+        
+        function removeFromCart(prodId) { 
+            const itemIndex = cart.findIndex(item => item.id === prodId); 
+            cart.splice(itemIndex, 1); 
+            renderCart(); 
+        }
+        
+        function renderCart() { 
+            const list = document.getElementById('cartList'); 
+            list.innerHTML = ''; 
+            let total = 0; 
+            cart.forEach(item => { 
+                total += item.sale * item.qty; 
+                list.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td><input type="number" class="cart-input" id="price-${item.id}" value="${item.sale}" onchange="updateCartItem(${item.id})"></td>
+                        <td>
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="updateCartItem(${item.id}, -1)">-</button>
+                                <input type="number" class="cart-input" value="${item.qty}" onchange="updateCartItem(${item.id}, 0, this.value)">
+                                <button class="qty-btn" onclick="updateCartItem(${item.id}, 1)">+</button>
+                            </div>
+                        </td>
+                        <td><button class="btn-danger" onclick="removeFromCart(${item.id})"><i class="fas fa-trash"></i></button></td>
+                    </tr>`; 
+            }); 
+            document.getElementById('totalPrice').innerText = total; 
+        }
+        
+        // --- دالة إتمام البيع ---
+        function processSale() {
+            if(cart.length === 0) return alert("الفاتورة فارغة!");
+            
+            const clientName = document.getElementById('clientName').value || "عميل نقدي";
+            const clientPhone = document.getElementById('clientPhone').value || "غير مسجل"; 
+            const total = document.getElementById('totalPrice').innerText;
+            
+            // حفظ البيانات مؤقتاً للطباعة
+            lastSaleData = {
+                id: currentInvoiceId,
+                clientName: clientName,
+                clientPhone: clientPhone,
+                total: total,
+                items: JSON.parse(JSON.stringify(cart)), // نسخة من السلة
+                date: document.getElementById('invoiceDate').innerText
+            };
+            
+            // 1. أرشفة الفاتورة
+            let historicalInvoices = JSON.parse(localStorage.getItem('historical_invoices')) || [];
+            historicalInvoices.push({ 
+                ...lastSaleData,
+                date: new Date().toLocaleString('ar-EG') // تاريخ دقيق للأرشفة
+            });
+            localStorage.setItem('historical_invoices', JSON.stringify(historicalInvoices));
+            
+            // 2. تحديث المخزون
+            cart.forEach(cartItem => { 
+                const prod = products.find(p => p.id === cartItem.id); 
+                if (prod) { prod.stock -= cartItem.qty; } 
+            });
+            localStorage.setItem('task_products', JSON.stringify(products));
+            
+            // 3. تبديل الأزرار
+            document.getElementById('btnProcess').style.display = 'none';
+            document.getElementById('postSaleActions').style.display = 'block';
+            
+            // 4. تنظيف الشاشة جزئياً
+            cart = []; 
+            renderCart(); 
+            renderProducts(); 
+            
+            alert(`تم إتمام البيع وأرشفة الفاتورة رقم: ${currentInvoiceId}`);
+        }
+
+        // --- دالة إلغاء الفاتورة (الجديدة) ---
+        function cancelSale() {
+            if(!confirm("هل أنت متأكد من إلغاء الفاتورة؟")) return;
+            
+            // مسح السلة
+            cart = [];
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientPhone').value = '';
+            
+            // إعادة تعيين الواجهة
+            renderCart();
+            initializeInvoice();
+        }
+        
+        // --- دالة فتح نافذة الفاتورة ---
+        function openInvoiceWindow() {
+            if(!lastSaleData) return;
+            
+            const printWindow = window.open('', '', 'height=600,width=800');
+            
+            let productsHTML = '';
+            lastSaleData.items.forEach(item => {
+                productsHTML += `
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">${item.name}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">${item.qty}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">${item.sale * item.qty} ج.م</td>
+                    </tr>
+                `;
+            });
+
+            printWindow.document.write(`
+                <html lang="ar" dir="rtl">
+                <head>
+                    <title>فاتورة ${lastSaleData.id}</title>
+                    <style>
+                        body { font-family: 'Cairo', sans-serif; padding: 20px; }
+                        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; }
+                        .info { margin-top: 20px; font-size: 14px; line-height: 1.6;}
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background-color: #f2f2f2; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h2>نظام ERP</h2>
+                        <p>فاتورة بيع رقم: ${lastSaleData.id}</p>
+                    </div>
+                    <div class="info">
+                        <p><strong>اسم العميل:</strong> ${lastSaleData.clientName}</p>
+                        <p><strong>رقم التليفون:</strong> ${lastSaleData.clientPhone}</p>
+                        <p><strong>التاريخ:</strong> ${lastSaleData.date}</p>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #ddd; padding: 8px;">المنتج</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">الكمية</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">السعر الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${productsHTML}
+                        </tbody>
+                    </table>
+                    <h3 style="text-align: left;">الإجمالي: ${lastSaleData.total} ج.م</h3>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            // لإلغاء الطباعة التلقائية، قم بإزالة السطر التالي:
+            printWindow.print();
+        }
+        
+        window.onload = () => { 
+            initializeInvoice(); 
+            renderCategories(); 
+            renderProducts(); 
+        };
+    </script>
+</body>
+</html>
